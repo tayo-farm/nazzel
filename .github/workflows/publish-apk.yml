@@ -13,16 +13,16 @@ jobs:
           node -e '
             const fs = require("fs");
             global.window = {};
-            eval(fs.readFileSync("p21.js", "utf8"));
-            eval(fs.readFileSync("p22.js", "utf8"));
+            eval(fs.readFileSync("p23.js", "utf8"));
+            eval(fs.readFileSync("p24.js", "utf8"));
             const b = Buffer.from(window.__NZ1 + window.__NZ2, "base64");
-            fs.writeFileSync("nazzel-v11.apk", b);
+            fs.writeFileSync("nazzel-v11.1.apk", b);
             console.log("decoded bytes", b.length);
           '
       - name: Commit the apk
         run: |
           git config user.name "nazzel-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add nazzel-v11.apk
-          git commit -m "add nazzel v11 apk for direct download" || echo "nothing to commit"
+          git add "nazzel-v11.1.apk"
+          git commit -m "add nazzel v11.1 apk for direct download" || echo "nothing to commit"
           git push
