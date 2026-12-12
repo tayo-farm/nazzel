@@ -21,10 +21,10 @@
 <div class="card">
   <h1>نزّل</h1>
   <p>ابحث عن أي أغنية أو فيلم أو مسلسل، وشاهد أو حمّل بالجودة اللي تختارها.<br>دوس الزرار وهينزل ملف التطبيق (APK) مباشرة.</p>
-  <a class="dl" id="dl" href="nazzel-v11.2.apk" download="nazzel-v11.2.apk">حمّل نزّل — النسخة 11.2</a>
+  <a class="dl" id="dl" href="nazzel-v11.1.apk" download="nazzel-v11.1.apk">حمّل نزّل — النسخة 11.1</a>
   <div class="ok" id="ok"></div>
   <p class="alt"><a href="#" id="dl2">التحميل المباشر مش شغال؟ دوس هنا</a></p>
-  <div class="meta">nazzel-v11.2.apk · 320666 bytes · sha256 1a027f38…f0e3</div>
+  <div class="meta">nazzel-v11.1.apk · 320666 bytes · sha256 b2bb2a69…700f</div>
 </div>
 <script src="p21.js"></script>
 <script src="p22.js"></script>
@@ -46,7 +46,7 @@ document.getElementById("dl2").addEventListener("click", function(e){
   var blob = new Blob([u], {type:"application/vnd.android.package-archive"});
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "nazzel-v11.2.apk";
+  a.download = "nazzel-v11.1.apk";
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 60000);
   document.getElementById("ok").textContent = "بدأ التحميل (" + u.length + " بايت)";
