@@ -340,33 +340,40 @@
 
   /* ---------- formats + download ---------- */
 
-  async function getFormats(id){
-    var servers = settings().servers;
-    var errors = [];
-    for(var i=0;i<servers.length;i++){
-      var base = servers[i].replace(/\/$/,"");
-      try{
-        var r = await fetchT(base + "/api/v1/videos/" + encodeURIComponent(id) + "?local=true", 15000);
-        if(!r.ok) { errors.push(base + " → " + r.status); continue; }
-        var d = await r.json();
-        if(d.error){ errors.push(base + " → " + String(d.error).slice(0,40)); continue; }
-        var af = d.adaptiveFormats || [];
-        var audio = af.filter(function(f){ return /^audio\//.test(f.mimeType || ""); });
-        var video = af.filter(function(f){ return /^video\//.test(f.mimeType || ""); });
-        var muxed = (d.formatStreams || []).map(function(f){
-          return { url:f.url, itag:f.itag, quality:f.qualityLabel, mime:f.type };
+  async function getFormats(id, skip){
+    skip = skip || [];
+    var servers = settings().servers.filter(function(s){ return skip.indexOf(s) < 0; });
+    var ctrls = [];
+    var tasks = servers.map(function(s){
+      var base = s.replace(/\/$/,"");
+      var ctl = new AbortController(); ctrls.push(ctl);
+      var timer = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 9000);
+      return fetch(base + "/api/v1/videos/" + encodeURIComponent(id) + "?local=true", { signal: ctl.signal })
+        .then(function(r){ if(!r.ok) throw new Error(base + " " + r.status); return r.json(); })
+        .then(function(d){
+          clearTimeout(timer);
+          if(!d || d.error) throw new Error(base + " " + String((d && d.error) || "error").slice(0,30));
+          var af = d.adaptiveFormats || [];
+          var audio = af.filter(function(f){ return /^audio\//.test(f.mimeType || ""); });
+          var video = af.filter(function(f){ return /^video\//.test(f.mimeType || ""); });
+          var muxed = (d.formatStreams || []).map(function(f){
+            return { url:f.url, itag:f.itag, quality:f.qualityLabel, mime:f.type };
+          });
+          if(!audio.length && !muxed.length) throw new Error(base + " فاضي");
+          var res = { audio:audio, video:video, muxed:muxed, title:d.title || "", author:d.author || "", server:base };
+          return res;
         });
-        if(audio.length || muxed.length){
-          return { audio:audio, video:video, muxed:muxed, title:d.title || "", author:d.author || "" };
-        }
-        errors.push(base + " → مفيش صيغ");
-      }catch(e){
-        errors.push(base + " → " + (e && e.name === "AbortError" ? "بطيء" : "فشل"));
-      }
+    });
+    try{
+      var got = await Promise.any(tasks);
+      return got;
+    }catch(e){
+      var err = new Error("NO_FORMATS");
+      err.detail = "كل السيرفرات رجعت فاضي";
+      throw err;
+    }finally{
+      ctrls.forEach(function(c){ try{ c.abort(); }catch(e){} });
     }
-    var err = new Error("NO_FORMATS");
-    err.detail = errors.join(" · ");
-    throw err;
   }
 
   function pickAudio(audio){
@@ -513,7 +520,16 @@
         return;
       }
       $("pTitle").textContent = "بينزّل الصوت…";
-      var ra = await fetchBlob(a.url, function(p){ setProgress(p); });
+      var ra;
+      try{
+        ra = await fetchBlob(a.url, function(p){ setProgress(p); });
+      }catch(e1){
+        var f2 = await getFormats(item.id, [f.server]);
+        var a2 = pickAudio(f2.audio || []);
+        if(!a2) throw e1;
+        a = a2; f = f2;
+        ra = await fetchBlob(a2.url, function(p){ setProgress(p); });
+      }
 
       var quality = settings().quality;
       if(quality === "raw"){
@@ -544,7 +560,7 @@
     }catch(e){
       hideProgress();
       if(e && e.message === "NO_FORMATS"){
-        toast("السيرفر مش راضي يرجّع الملف دلوقتي — جرّب تاني بعد شوية", 5200);
+        toast("مفيش سيرفر راضي يرجّع الملف دلوقتي — جرّب تاني بعد شوية أو افتحه على يوتيوب", 5200);
         setStatus("التحميل مش متاح من أي سيرفر دلوقتي. البحث شغال عادي.", true);
       } else {
         toast("حصلت مشكلة: " + (e && e.message ? e.message : "خطأ"), 4200);
