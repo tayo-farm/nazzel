@@ -23,10 +23,12 @@ jobs:
             decode("p27.js", "p28.js", "nazzel-v11.3.apk");
             decode("p29.js", "p30.js", "azat-v1.0.apk");
           '
+      - name: Arabic-named copy of the azat apk
+        run: cp azat-v1.0.apk "عظات-1.0.apk"
       - name: Commit the apks
         run: |
           git config user.name "nazzel-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add "nazzel-v11.3.apk" "azat-v1.0.apk"
-          git commit -m "add azat v1.0 apk (re-signed) for direct download" || echo "nothing to commit"
+          git add "nazzel-v11.3.apk" "azat-v1.0.apk" "عظات-1.0.apk"
+          git commit -m "add azat v1.0 apk under its Arabic file name" || echo "nothing to commit"
           git push
