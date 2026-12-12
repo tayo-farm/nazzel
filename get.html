@@ -9,8 +9,10 @@
  .card{background:#fff;border-radius:22px;padding:26px 22px;max-width:430px;width:100%;box-shadow:0 8px 26px rgba(13,36,50,.1);text-align:center}
  h1{margin:0 0 6px;font-size:28px}
  p{margin:0 0 18px;color:#5d7482;font-size:16px;line-height:1.7}
- button{border:0;border-radius:16px;background:#0f3d5c;color:#fff;font-size:20px;font-weight:800;padding:18px 26px;width:100%;font-family:inherit}
- button:active{transform:scale(.98)}
+ a.dl{display:block;border:0;border-radius:16px;background:#0f3d5c;color:#fff;font-size:20px;font-weight:800;padding:18px 26px;width:100%;box-sizing:border-box;text-decoration:none}
+ a.dl:active{transform:scale(.98)}
+ .alt{margin:14px 0 0;font-size:14px}
+ .alt a{color:#17607f;text-decoration:underline}
  .meta{margin-top:14px;font-size:13px;color:#93a6b1;direction:ltr}
  .ok{margin-top:12px;font-size:15px;color:#1f9d63;font-weight:700;min-height:22px}
 </style>
@@ -18,22 +20,29 @@
 <body>
 <div class="card">
   <h1>نزّل</h1>
-  <p>ابحث عن أي أغنية أو فيلم أو مسلسل، وشاهد أو حمّل بالجودة اللي تختارها.<br>دوس الزرار وهينزل ملف التطبيق (APK).</p>
-  <button id="dl">حمّل نزّل — النسخة 10.2</button>
+  <p>ابحث عن أي أغنية أو فيلم أو مسلسل، وشاهد أو حمّل بالجودة اللي تختارها.<br>دوس الزرار وهينزل ملف التطبيق (APK) مباشرة.</p>
+  <a class="dl" id="dl" href="nazzel-v10.2.apk" download="nazzel-v10.2.apk">حمّل نزّل — النسخة 10.2</a>
   <div class="ok" id="ok"></div>
+  <p class="alt"><a href="#" id="dl2">التحميل المباشر مش شغال؟ دوس هنا</a></p>
   <div class="meta">nazzel-v10.2.apk · 320666 bytes · sha256 8f969230…224a</div>
 </div>
 <script src="p19.js"></script>
 <script src="p20.js"></script>
 <script>
+document.getElementById("dl").addEventListener("click", function(){
+  document.getElementById("ok").textContent = "بيتحمّل… استنى لحد ما يخلص";
+});
 function bytes(){
   var b64 = (window.__NZ1 || "") + (window.__NZ2 || "");
   var bin = atob(b64), n = bin.length, u = new Uint8Array(n);
   for (var i=0;i<n;i++) u[i] = bin.charCodeAt(i);
   return u;
 }
-document.getElementById("dl").addEventListener("click", function(){
-  var u = bytes();
+document.getElementById("dl2").addEventListener("click", function(e){
+  e.preventDefault();
+  var u;
+  try { u = bytes(); } catch (err) { u = new Uint8Array(0); }
+  if (!u.length) { document.getElementById("ok").textContent = "الملف مش جاهز — استنى ثانية وجرب تاني"; return; }
   var blob = new Blob([u], {type:"application/vnd.android.package-archive"});
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -42,7 +51,6 @@ document.getElementById("dl").addEventListener("click", function(){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 60000);
   document.getElementById("ok").textContent = "بدأ التحميل (" + u.length + " بايت)";
 });
-window.__apkLen = function(){ return bytes().length; };
 </script>
 </body>
 </html>
