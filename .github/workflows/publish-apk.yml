@@ -8,21 +8,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode APK from base64 parts
+      - name: Decode APKs from base64 parts
         run: |
           node -e '
             const fs = require("fs");
-            global.window = {};
-            eval(fs.readFileSync("p27.js", "utf8"));
-            eval(fs.readFileSync("p28.js", "utf8"));
-            const b = Buffer.from(window.__NZ1 + window.__NZ2, "base64");
-            fs.writeFileSync("nazzel-v11.3.apk", b);
-            console.log("decoded bytes", b.length);
+            const decode = (a, b, out) => {
+              global.window = {};
+              eval(fs.readFileSync(a, "utf8"));
+              eval(fs.readFileSync(b, "utf8"));
+              const buf = Buffer.from(window.__NZ1 + window.__NZ2, "base64");
+              fs.writeFileSync(out, buf);
+              console.log(out, buf.length);
+            };
+            decode("p27.js", "p28.js", "nazzel-v11.3.apk");
+            decode("p29.js", "p30.js", "azat-v1.0.apk");
           '
-      - name: Commit the apk
+      - name: Commit the apks
         run: |
           git config user.name "nazzel-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add "nazzel-v11.3.apk"
-          git commit -m "add nazzel v11.3 apk for direct download" || echo "nothing to commit"
+          git add "nazzel-v11.3.apk" "azat-v1.0.apk"
+          git commit -m "add azat v1.0 apk (re-signed) for direct download" || echo "nothing to commit"
           git push
