@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نزّل</title>
+<style>
+ body{margin:0;background:#f2f5f8;color:#0d2432;font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:22px}
+ .card{background:#fff;border-radius:22px;padding:26px 22px;max-width:430px;width:100%;box-shadow:0 8px 26px rgba(13,36,50,.1);text-align:center}
+ h1{margin:0 0 6px;font-size:28px}
+ p{margin:0 0 18px;color:#5d7482;font-size:16px;line-height:1.7}
+ button{border:0;border-radius:16px;background:#0f3d5c;color:#fff;font-size:20px;font-weight:800;padding:18px 26px;width:100%;font-family:inherit}
+ button:active{transform:scale(.98)}
+ .meta{margin-top:14px;font-size:13px;color:#93a6b1;direction:ltr}
+ .ok{margin-top:12px;font-size:15px;color:#1f9d63;font-weight:700;min-height:22px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>نزّل</h1>
+  <p>ابحث عن أي أغنية أو فيلم أو مسلسل، وشاهد أو حمّل بالجودة اللي تختارها.<br>دوس الزرار وهينزل ملف التطبيق (APK).</p>
+  <button id="dl">حمّل نزّل — النسخة 5.0</button>
+  <div class="ok" id="ok"></div>
+  <div class="meta">nazzel-v5.apk · 250493 bytes · sha256 f1b5726d…8cde</div>
+</div>
+<script src="p5.js"></script>
+<script src="p6.js"></script>
+<script>
+function bytes(){
+  var b64 = (window.__NZ1 || "") + (window.__NZ2 || "");
+  var bin = atob(b64), n = bin.length, u = new Uint8Array(n);
+  for (var i=0;i<n;i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+document.getElementById("dl").addEventListener("click", function(){
+  var u = bytes();
+  var blob = new Blob([u], {type:"application/vnd.android.package-archive"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "nazzel-v5.apk";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+  document.getElementById("ok").textContent = "بدأ التحميل (" + u.length + " بايت)";
+});
+window.__apkLen = function(){ return bytes().length; };
+</script>
+</body>
+</html>
